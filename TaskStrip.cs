@@ -41,6 +41,8 @@ internal sealed partial class WidgetForm {
             detail=host;Text="AI Usage · 任务栏额度";FormBorderStyle=FormBorderStyle.None;
             AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.Manual;
             ShowInTaskbar=false;DoubleBuffered=true;Cursor=Cursors.Default;
+            // Both columns move with the width. Repaint the old pixels as well as the exposed edge.
+            ResizeRedraw = true;
             var menu=new ContextMenuStrip();
             menu.Items.Add("立即刷新",null,async delegate{await Task.WhenAll(detail.ShownRows().Select(v=>detail.RefreshAsync(v,true)));UpdateValues();});
             menu.Items.Add("退出",null,delegate{detail.Close();});

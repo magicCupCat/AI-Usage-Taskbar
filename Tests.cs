@@ -79,6 +79,21 @@ namespace UsageWidget
                 var uri = new Uri("http://127.0.0.1:50123/exa.language_server_pb.LanguageServerService/GetUserStatus");
                 Check(AntigravityClient.IsAllowedEndpoint(uri,50123,true) && !AntigravityClient.IsAllowedEndpoint(uri,50123) && !AntigravityClient.IsAllowedEndpoint(uri,50124,true) && !AntigravityClient.IsAllowedEndpoint(new Uri("http://example.com:50123"+uri.AbsolutePath),50123,true),"HTTP scope");
             });
+            Run("taskbar resize repaints both columns even when quotas are unchanged", () => {
+                var type = typeof(WidgetForm).GetNestedType("QuotaStrip", System.Reflection.BindingFlags.NonPublic);
+                using (var host = new WidgetForm(new WidgetSettings()))
+                using (var strip = (Form)Activator.CreateInstance(type, new object[] { host })) {
+                    strip.ClientSize = new Size(530, 63);
+                    var handle = strip.Handle;
+                    Rectangle invalid = Rectangle.Empty;
+                    strip.Invalidated += (sender, e) => invalid = e.InvalidRect;
+                    foreach (var width in new[] { 574, 630, 530 }) {
+                        invalid = Rectangle.Empty;
+                        strip.ClientSize = new Size(width, 63);
+                        Check(invalid.Contains(strip.ClientRectangle), "Resize left old quota pixels intact");
+                    }
+                }
+            });
             Run("both Codex windows map by duration even when swapped", () => {
                 var value = UsageParser.ParseCodex("{\"rateLimits\":{\"primary\":" + CodexWindow(60, 10080) + ",\"secondary\":" + CodexWindow(25, 300) + "}}");
                 Check(value.FiveHour.Used == 25 && value.Weekly.Used == 60, "Swapped windows mislabeled");
